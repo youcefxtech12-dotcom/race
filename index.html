@@ -193,6 +193,7 @@ CARS.forEach((c,i)=>c.b=i);
 CARS[2].x='s';CARS[3].x='w';
 [['سكوتر المدينة',800,185,1.45,.15,0,0,'#19b864'],['موطور رياضي',5000,300,1.9,.5,.1,0,'#e8262b'],['شوبر',9000,280,1.6,.4,.4,1,'#15171c'],['سوبر بايك',30000,450,2.2,.9,.2,1,'#1f6fff']]
 .forEach(([n,p,v,h,nit,arm,mag,c])=>CARS.push({n,p,v,h,nit,arm,mag,c,b:6,moto:1}));
+CARS.push({n:'كامارو ZL1',p:22000,v:385,h:1.85,nit:.7,arm:.5,mag:1,c:'#e8180a',b:3,x:'',k:[1,1,1]});
 TR.forEach((t,i)=>t.e=i);
 [['غابة الخريف',0,3000,500,1.2,45,1,'#e8c9a0','#6b4a22','#c98a35','#c4561d'],['وادي الغروب',1,4000,900,1.3,90,1,'#ff8a5c','#6e2f22','#c9603a','#5b7a3a'],
 ['المريخ',1,5000,1400,1.5,80,.85,'#c4735a','#5a2416','#b5522f','#8a5a4a'],['القطب المتجمد',2,5200,1600,1.6,75,.5,'#8fb4d8','#7fa8c9','#e8f6ff','#bfe3f2'],
@@ -580,7 +581,7 @@ function mkMoto(i){
   const f=new THREE.Mesh(new THREE.ConeGeometry(.3,1.8,8),new THREE.MeshBasicMaterial({color:'#ff9a1f'}));f.rotation.x=Math.PI/2;f.position.set(.45,.75,3);f.visible=false;g.add(f);g.f=f;
   return g;
 }
-const GLB={0:{f:'camaro.glb',ry:1.1606,s:7.531,p:[-0.024,0.784,0.227]},2:{f:'car.glb',ry:Math.PI,s:.62,p:[0,0,0]}},glbC={};let glbCr;
+const GLB={20:{f:'camaro.glb',ry:1.1606,s:7.531,p:[-0.024,0.784,0.227]},2:{f:'car.glb',ry:Math.PI,s:.62,p:[0,0,0]}},glbC={};let glbCr;
 function useGLB(g,i){const d=GLB[i];
   if(!glbC[i])glbC[i]=new Promise((ok,no)=>{if(!THREE.GLTFLoader)return no();new THREE.GLTFLoader().load(d.f,x=>ok(x.scene),undefined,no)});
   if(!glbCr){glbCr=1;const mn=$('menu');if(mn)mn.insertAdjacentHTML('beforeend','<div style="font-size:11px;opacity:.6;text-align:center;padding:8px">3D: Convertible by Poly by Google · Camaro ZL1 by Kris Tong (CC BY) via Poly Pizza</div>')}
