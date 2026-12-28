@@ -170,30 +170,22 @@ html,body{width:100%;height:100%;overflow:hidden}
 <script>
 const $=id=>document.getElementById(id);
 const CARS=[
-{n:'هاتشباك',p:0,v:170,h:1,nit:0,arm:0,mag:0,c:'#1456c8'},
-{n:'سيدان رياضي',p:1500,v:215,h:1.15,nit:.25,arm:0,mag:0,c:'#0f7a4d'},
-{n:'كوبيه',p:4500,v:265,h:1.3,nit:.35,arm:.25,mag:0,c:'#b3121f'},
-{n:'سوبر كار',p:11000,v:325,h:1.5,nit:.5,arm:.4,mag:1,c:'#f2a900'},
-{n:'هايبركار',p:26000,v:400,h:1.75,nit:.7,arm:.6,mag:1,c:'#5b2a9d'},
-{n:'وحش الطرق 4×4',p:42000,v:430,h:1.9,nit:.8,arm:.8,mag:1,c:'#0e8fa8'}];
+{n:'سيارة سوزان VIP',p:0,v:170,h:1,nit:0,arm:0,mag:0,c:'#7a1510',b:0,f:'vip_car.glb',ry:Math.PI,len:4.6},
+{n:'سيارة الثمانينات',p:1500,v:210,h:1.15,nit:.2,arm:0,mag:0,c:'#2a1a9a',b:1,f:'car_80s.glb',ry:0,len:5.6},
+{n:'الكلاسيكية',p:3500,v:240,h:1.25,nit:.3,arm:.1,mag:0,c:'#8a8f98',b:1,f:'classic.glb',ry:Math.PI,len:5.5},
+{n:'بيك أب',p:6500,v:255,h:1.4,nit:.3,arm:.4,mag:0,c:'#e8e8e8',b:3,f:'pickup.glb',ry:Math.PI,len:6},
+{n:'الشاحنة',p:9500,v:270,h:1.3,nit:.3,arm:.7,mag:0,c:'#e8e8e8',b:4,f:'truck.glb',ry:Math.PI,len:6.2},
+{n:'سيارة الشرطة',p:15000,v:320,h:1.55,nit:.5,arm:.5,mag:1,c:'#15171c',b:2,f:'police.glb',ry:Math.PI,len:5.6},
+{n:'رانج روفر',p:23000,v:350,h:1.65,nit:.55,arm:.6,mag:1,c:'#e8e8e8',b:3,f:'range_rover.glb',ry:Math.PI,len:6},
+{n:'شيفروليه كامارو',p:34000,v:400,h:1.8,nit:.75,arm:.4,mag:1,c:'#7a0a0a',b:3,f:'chevrolet_camaro.glb',ry:Math.PI,len:5.9},
+{n:'جيجا بيغ ألتيميت',p:52000,v:450,h:2,nit:.9,arm:.8,mag:1,c:'#e8180a',b:2,f:'giga_pig.glb',ry:Math.PI,len:5.6}];
 const TR=[
 {n:'التلال الخضراء',d:'سهل وتلال ناعمة',len:2500,rw:300,tf:1,amp:30,gr:'#2f5d3a',rd:'#3a4252',grip:1},
 {n:'كثبان الصحراء',d:'كثبان رملية ومنحنيات أكثر',len:3500,rw:650,tf:1.2,amp:70,gr:'#b98a4e',rd:'#4a4545',grip:1},
 {n:'جبل الثلج',d:'أرض زلقة',len:4500,rw:1100,tf:1.4,amp:60,gr:'#dfe9f2',rd:'#4b5666',grip:.62},
 {n:'مدينة المطر',d:'شارع مبلّل وزحام ليلي',len:6000,rw:1900,tf:2,amp:12,gr:'#141a2b',rd:'#262c3c',grip:1}];
-/* b: body style, x: extras, k: scale */
-CARS.forEach((c,i)=>c.b=i);
-[['كلاسيك 70',900,190,1.1,0,0,0,'#c0392b',1,'s',[1,1.08,1]],['تاكسي المدينة',2500,230,1.2,.2,.2,0,'#ffc400',1,'t',[1,1.05,1]],
-['رالي الغبار',7000,290,1.65,.4,.3,0,'#f2f2f2',0,'rs',[1.05,1.08,1]],['دورية الشرطة',15000,340,1.6,.45,.6,1,'#f4f6fa',1,'ps',[1,1,1]],
-['الصقر GT',32000,420,1.8,.75,.5,1,'#111317',3,'sw',[1.02,.95,1.05]],['البرق فورمولا',60000,500,2.1,.9,.3,1,'#e10600',4,'w',[.95,.85,1.08]]]
-.forEach(([n,p,v,h,nit,arm,mag,c,b,x,k])=>CARS.push({n,p,v,h,nit,arm,mag,c,b,x,k}));
-[['طاكسي العاصمة',1800,210,1.25,.15,.1,0,'#f4f4f0',0,'td',[1,1.05,1]],['كلاسيكية وهران',3500,245,1.3,.25,.2,0,'#7fb8d8',1,'d',[1,1.12,.96]],
-['ثعلب الصحراء',12000,320,1.75,.45,.6,1,'#c9a46a',5,'rd',[.95,.9,.9]],['محاربو الصحراء GT',28000,410,1.85,.75,.5,1,'#0a7a3d',3,'swd',[1,1,1]]]
-.forEach(([n,p,v,h,nit,arm,mag,c,b,x,k])=>CARS.push({n,p,v,h,nit,arm,mag,c,b,x,k}));
-CARS[2].x='s';CARS[3].x='w';
 [['سكوتر المدينة',800,185,1.45,.15,0,0,'#19b864'],['موطور رياضي',5000,300,1.9,.5,.1,0,'#e8262b'],['شوبر',9000,280,1.6,.4,.4,1,'#15171c'],['سوبر بايك',30000,450,2.2,.9,.2,1,'#1f6fff']]
 .forEach(([n,p,v,h,nit,arm,mag,c])=>CARS.push({n,p,v,h,nit,arm,mag,c,b:6,moto:1}));
-CARS.push({n:'كامارو ZL1',p:22000,v:385,h:1.85,nit:.7,arm:.5,mag:1,c:'#e8180a',b:3,x:'',k:[1,1,1]});
 TR.forEach((t,i)=>t.e=i);
 [['غابة الخريف',0,3000,500,1.2,45,1,'#e8c9a0','#6b4a22','#c98a35','#c4561d'],['وادي الغروب',1,4000,900,1.3,90,1,'#ff8a5c','#6e2f22','#c9603a','#5b7a3a'],
 ['المريخ',1,5000,1400,1.5,80,.85,'#c4735a','#5a2416','#b5522f','#8a5a4a'],['القطب المتجمد',2,5200,1600,1.6,75,.5,'#8fb4d8','#7fa8c9','#e8f6ff','#bfe3f2'],
@@ -203,8 +195,8 @@ TR.push({n:'الجزائر البيضاء',d:'',len:4200,rw:1300,tf:1.8,amp:30,g
 const BSKY=['#8ec9ff','#f2cf9a','#dfe9f2','#070a14'];
 let mi=0;
 let S={m:500,own:[0],sel:0,best:{}};
-try{const r=localStorage.getItem('sr1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}};
+try{let r=localStorage.getItem('sr2');if(r)S=Object.assign(S,JSON.parse(r));else{r=localStorage.getItem('sr1');if(r){const o=JSON.parse(r);delete o.own;delete o.sel;delete o.col;delete o.up;S=Object.assign(S,o)}}}catch(e){}
+const save=()=>{try{localStorage.setItem('sr2',JSON.stringify(S))}catch(e){}};
 
 function drawCar(g,x,y,w,col,fl,ln=1.8){
   const h=w*ln;g.save();g.translate(x,y);
@@ -581,11 +573,16 @@ function mkMoto(i){
   const f=new THREE.Mesh(new THREE.ConeGeometry(.3,1.8,8),new THREE.MeshBasicMaterial({color:'#ff9a1f'}));f.rotation.x=Math.PI/2;f.position.set(.45,.75,3);f.visible=false;g.add(f);g.f=f;
   return g;
 }
-const GLB={20:{f:'camaro.glb',ry:1.1606,s:7.531,p:[-0.024,0.784,0.227]},2:{f:'car.glb',ry:Math.PI,s:.62,p:[0,0,0]}},glbC={};let glbCr;
-function useGLB(g,i){const d=GLB[i];
-  if(!glbC[i])glbC[i]=new Promise((ok,no)=>{if(!THREE.GLTFLoader)return no();new THREE.GLTFLoader().load(d.f,x=>ok(x.scene),undefined,no)});
-  if(!glbCr){glbCr=1;const mn=$('menu');if(mn)mn.insertAdjacentHTML('beforeend','<div style="font-size:11px;opacity:.6;text-align:center;padding:8px">3D: Convertible by Poly by Google · Camaro ZL1 by Kris Tong (CC BY) via Poly Pizza</div>')}
-  glbC[i].then(sc_=>{g.children.forEach(o=>{if(o!==g.f)o.visible=false});const m=sc_.clone(true);m.rotation.y=d.ry;m.scale.setScalar(d.s);m.position.set(...d.p);m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}).catch(()=>{});
+const glbC={};let glbCr;
+function useGLB(g,i){const d=CARS[i];
+  if(!glbC[d.f])glbC[d.f]=new Promise((ok,no)=>{if(!THREE.GLTFLoader)return no();new THREE.GLTFLoader().load(d.f,x=>ok(x.scene),undefined,no)});
+  if(!glbCr){glbCr=1;const mn=$('menu');if(mn)mn.insertAdjacentHTML('beforeend','<div style="font-size:11px;opacity:.6;text-align:center;padding:8px">3D models via Poly Pizza: Quaternius, Nick Ladd, PuKkBuMXDD, hat_my_guy, Nick Slough, IvOfficial</div>')}
+  glbC[d.f].then(sc_=>{
+    const m=sc_.clone(true),w=new THREE.Group();m.rotation.y=d.ry||0;w.add(m);w.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(w),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3()),k=d.len/sz.z;
+    w.scale.setScalar(k);w.position.set(-ct.x*k,-bb.min.y*k,-ct.z*k);
+    w.traverse(o=>{if(o.isMesh)o.castShadow=true});
+    g.children.forEach(o=>{if(o!==g.f)o.visible=false});g.add(w)}).catch(()=>{});
 }
 function mkMy(i){if(CARS[i].moto)return mkMoto(i);
   const c=CARS[i],g=car3(c.b,colorOf(i)),x=c.x||'';
@@ -608,7 +605,7 @@ function mkMy(i){if(CARS[i].moto)return mkMoto(i);
   const rim=PBR('#c9d0da',.35,.9);
   (g.wh||[]).forEach(w=>{const u=w.userData,side=Math.sign(u.x),hw=[.5,.5,.55,.7,.8,.6][c.b]/2+.05;for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.05,u.r*1.25,.11),rim);m.position.x=side*hw;m.rotation.x=k*Math.PI/5;w.add(m)}});
   if(c.k)g.scale.set(...c.k);
-  if(GLB[i])useGLB(g,i);
+  if(CARS[i].f)useGLB(g,i);
   return g;
 }
 function mkRamp(){const sh=new THREE.Shape();sh.moveTo(4.5,0);sh.lineTo(-4.5,0);sh.lineTo(-4.5,.3);sh.lineTo(4.5,0);
@@ -1475,7 +1472,7 @@ function drawSet(){const v=S.song||0;setBox.innerHTML='<h2>الإعدادات</h
 setBox.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;if(k!=='reset')sure=0;
   if(k==='close'){setBox.hidden=true;return}
   if(k==='lang'){O.lang=(lang+1)%3;S.opt=O;save();location.reload();return}
-  if(k==='reset'){if(!sure)sure=1;else{try{localStorage.removeItem('sr1')}catch(x){}location.reload();return}}
+  if(k==='reset'){if(!sure)sure=1;else{try{localStorage.removeItem('sr1');localStorage.removeItem('sr2')}catch(x){}location.reload();return}}
   else if(k==='voice')O.mute=O.mute?0:1;
   else if(k==='sens')O.sens={22:14,14:30,30:22}[O.sens||22];
   else if(['soundtoggle','gmus','gmine','glook'].includes(k))$(k).click();
