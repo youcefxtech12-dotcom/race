@@ -1876,7 +1876,7 @@ function init(){return ready||(ready=(async()=>{
   if(!window.QRCode)await load('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').catch(()=>{});
   fb=window.firebase;fb.initializeApp(FIREBASE_CONFIG);db=fb.database();
   db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
-  await new Promise(ok=>fb.auth().onAuthStateChanged(u=>{me=u;ok();draw()}));
+  await new Promise(ok=>fb.auth().onAuthStateChanged(u=>{me=u;ok();if(u)cloud().then(draw);else{synced=null;draw()}}));
 })().catch(e=>{ready=null;throw e}))}
 const myInfo=()=>({name:(me.displayName||'لاعب').split(' ')[0].slice(0,14),car:S.sel,col:colorOf(S.sel),dist:0,px:0,done:0,race:0});
 const fail=t=>e=>{console.error(e);note(t)};
@@ -1912,12 +1912,42 @@ function leave(){
 }
 function endRace(){race=0;meshes={};if(wasObs!==undefined){O.obs=wasObs;wasObs=undefined}}
 function lobby(){endRace();home();box.hidden=false;if(ref)ref.child('players/'+me.uid).update(myInfo());draw()}
+let synced=null,timer=0;
+const AV=['🙂','😎','🦁','🐺','🦅','🔥','👑','🏎️'];
+const lvl=()=>1+Math.floor(Math.sqrt((S.xp||0)/100));
+function push(){clearTimeout(timer);timer=setTimeout(()=>{if(!me||synced!==me.uid)return;db.ref('users/'+me.uid+'/save').set({ts:S.ts||Date.now(),data:JSON.stringify(S)}).catch(fail('تعذر الحفظ في السحابة'))},1500)}
+const save0=save;save=()=>{S.ts=Date.now();save0();if(me&&synced===me.uid)push()};
+async function cloud(){
+  try{const v=(await db.ref('users/'+me.uid+'/save').get()).val();
+    if(v&&(S.uid!==me.uid||v.ts>(S.ts||0)))Object.assign(S,JSON.parse(v.data));
+    S.uid=me.uid;synced=me.uid;save();if($('game').hidden)menu();
+  }catch(e){fail('الحفظ السحابي لا يعمل: تأكد من قواعد Firebase')(e)}
+}
+const WHY={'auth/email-already-in-use':'هذا الإيميل عنده حساب، اضغط دخول','auth/invalid-email':'الإيميل غير صحيح','auth/weak-password':'كلمة السر لازم 6 حروف على الأقل','auth/invalid-credential':'الإيميل أو كلمة السر خطأ','auth/network-request-failed':'تأكد من الإنترنت'};
+const why=e=>{console.error(e);note(WHY[e.code]||'تعذر الدخول')};
+function accountForm(){
+  el('h2','👤 حسابك');
+  const field=(ph,type,max)=>{const i=el('input');i.placeholder=ph;i.type=type;i.maxLength=max;i.style.cssText='display:block;margin:6px auto;width:min(260px,80%);text-align:center';return i};
+  const n=field('اسم اللاعب (للتسجيل فقط)','text',14),m=field('الإيميل','email',60),p=field('كلمة السر','password',40);
+  button('دخول',()=>fb.auth().signInWithEmailAndPassword(m.value.trim(),p.value).catch(why),box,'go');
+  button('حساب جديد',async()=>{const name=n.value.trim();if(!name)return note('اكتب اسم اللاعب');
+    try{const c=await fb.auth().createUserWithEmailAndPassword(m.value.trim(),p.value);await c.user.updateProfile({displayName:name});draw()}catch(e){why(e)}});
+  el('br');button('الدخول بحساب غوغل',()=>fb.auth().signInWithPopup(new fb.auth.GoogleAuthProvider()).catch(why));
+}
+function profile(){
+  button(S.av||AV[0],()=>{S.av=AV[(AV.indexOf(S.av||AV[0])+1)%AV.length];save();draw()}).style.fontSize='34px';
+  el('div',`${myInfo().name} · ID ${pid(me.uid)}`);
+  el('div',`⭐ المستوى ${lvl()} · 💰 ${S.m} · 🚗 ${S.own.length}`);
+}
+setInterval(()=>{if(run&&!paused&&!walk&&st)S.xp=(S.xp||0)+st.spd/100},1000);
+setInterval(()=>{if(run&&me)save()},30000);
+setTimeout(()=>{if(S.uid)init().catch(()=>{})},800);
 function draw(){
   const typed=box.querySelector('input')?.value||'';box.textContent='';
   button('✖ إغلاق',()=>box.hidden=true);
   if(!FIREBASE_CONFIG.apiKey){el('p','لم تُضبط إعدادات Firebase بعد، لذلك لا يعمل الأونلاين.');return}
-  if(!me){el('h2','العب مع أصحابك');button('الدخول بحساب غوغل',()=>fb.auth().signInWithPopup(new fb.auth.GoogleAuthProvider()).catch(fail('فشل تسجيل الدخول')),box,'go');return}
-  el('div',`👤 ${myInfo().name} · ID ${pid(me.uid)}`);
+  if(!me){accountForm();return}
+  profile();
   if(!room){
     button('➕ أنشئ غرفة',()=>join(Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join(''),1).catch(fail('تعذر إنشاء الغرفة')),box,'go');
     el('br');const i=el('input');i.placeholder='رمز الغرفة';i.maxLength=5;i.value=typed||invite||'';
