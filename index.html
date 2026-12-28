@@ -580,10 +580,11 @@ function mkMoto(i){
   const f=new THREE.Mesh(new THREE.ConeGeometry(.3,1.8,8),new THREE.MeshBasicMaterial({color:'#ff9a1f'}));f.rotation.x=Math.PI/2;f.position.set(.45,.75,3);f.visible=false;g.add(f);g.f=f;
   return g;
 }
-let glbP;function useGLB(g){
-  if(!glbP){glbP=new Promise((ok,no)=>{if(!THREE.GLTFLoader)return no();new THREE.GLTFLoader().load('car.glb',x=>ok(x.scene),undefined,no)});
-    const mn=$('menu');if(mn)mn.insertAdjacentHTML('beforeend','<div style="font-size:11px;opacity:.6;text-align:center;padding:8px">3D: Convertible by Poly by Google (CC BY 3.0) via Poly Pizza</div>')}
-  glbP.then(sc_=>{g.children.forEach(o=>{if(o!==g.f)o.visible=false});const m=sc_.clone(true);m.rotation.y=Math.PI;m.scale.setScalar(.62);m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}).catch(()=>{});
+const GLB={0:{f:'camaro.glb',ry:1.1606,s:7.531,p:[-0.024,0.784,0.227]},2:{f:'car.glb',ry:Math.PI,s:.62,p:[0,0,0]}},glbC={};let glbCr;
+function useGLB(g,i){const d=GLB[i];
+  if(!glbC[i])glbC[i]=new Promise((ok,no)=>{if(!THREE.GLTFLoader)return no();new THREE.GLTFLoader().load(d.f,x=>ok(x.scene),undefined,no)});
+  if(!glbCr){glbCr=1;const mn=$('menu');if(mn)mn.insertAdjacentHTML('beforeend','<div style="font-size:11px;opacity:.6;text-align:center;padding:8px">3D: Convertible by Poly by Google · Camaro ZL1 by Kris Tong (CC BY) via Poly Pizza</div>')}
+  glbC[i].then(sc_=>{g.children.forEach(o=>{if(o!==g.f)o.visible=false});const m=sc_.clone(true);m.rotation.y=d.ry;m.scale.setScalar(d.s);m.position.set(...d.p);m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}).catch(()=>{});
 }
 function mkMy(i){if(CARS[i].moto)return mkMoto(i);
   const c=CARS[i],g=car3(c.b,colorOf(i)),x=c.x||'';
@@ -606,7 +607,7 @@ function mkMy(i){if(CARS[i].moto)return mkMoto(i);
   const rim=PBR('#c9d0da',.35,.9);
   (g.wh||[]).forEach(w=>{const u=w.userData,side=Math.sign(u.x),hw=[.5,.5,.55,.7,.8,.6][c.b]/2+.05;for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.05,u.r*1.25,.11),rim);m.position.x=side*hw;m.rotation.x=k*Math.PI/5;w.add(m)}});
   if(c.k)g.scale.set(...c.k);
-  if(i===2)useGLB(g);
+  if(GLB[i])useGLB(g,i);
   return g;
 }
 function mkRamp(){const sh=new THREE.Shape();sh.moveTo(4.5,0);sh.lineTo(-4.5,0);sh.lineTo(-4.5,.3);sh.lineTo(4.5,0);
