@@ -2712,6 +2712,88 @@ const b=document.createElement('button');b.id='owBtn';b.type='button';b.innerHTM
 b.onclick=openWorld;$('maps').querySelector('header').after(b);
 })();
 </script>
+<script>
+/* ===== تحسينات الرسوميات ===== */
+(()=>{
+/* ضوء حجمي (god rays) في المرور الأخير */
+mFin.uniforms.lp={value:new THREE.Vector2(.5,.7)};mFin.uniforms.ray={value:0};
+mFin.fragmentShader=mFin.fragmentShader
+ .replace('varying vec2 vUv;','varying vec2 vUv;uniform vec2 lp;uniform float ray;')
+ .replace('c=aces(c*ex);','if(ray>0.){vec2 p=vUv,d=(lp-vUv)/24.;vec3 a=vec3(0.);float w=1.;for(int i=0;i<24;i++){p+=d;a+=texture2D(b,clamp(p,0.,1.)).rgb*w;w*=.93;}c+=a*ray/10.;}c=aces(c*ex);');
+mFin.needsUpdate=true;
+const sp=new THREE.Vector3(),fw=new THREE.Vector3(),done=new WeakSet();
+/* خامة خشونة إجرائية */
+const cn=document.createElement('canvas');cn.width=cn.height=128;const q=cn.getContext('2d');
+for(let y=0;y<128;y+=2)for(let x=0;x<128;x+=2){const v=200+Math.random()*55|0;q.fillStyle=`rgb(${v},${v},${v})`;q.fillRect(x,y,2,2)}
+const rough=new THREE.CanvasTexture(cn);rough.wrapS=rough.wrapT=THREE.RepeatWrapping;rough.anisotropy=R3.capabilities.getMaxAnisotropy();
+/* طلاء السيارة بطبقة لامعة */
+function paint(o){const m=o.material;
+ if(!o.isMesh||!m||Array.isArray(m)||m.type!=='MeshStandardMaterial'||m.transparent||m.metalness<.15)return;
+ const p=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(p,m);
+ p.defines={STANDARD:'',PHYSICAL:''};p.clearcoat=1;p.clearcoatRoughness=.08;o.material=p}
+function polish(o){const m=o.material;if(!o.isMesh||!m||Array.isArray(m)||done.has(m))return;done.add(m);
+ if(m.isMeshStandardMaterial){
+  if(!m.roughnessMap&&!m.map&&m.roughness>.6){m.roughnessMap=rough;m.needsUpdate=true}
+  if(m.emissive&&m.emissive.getHex())m.emissiveIntensity*=1.4}}
+let f=0;const prev=renderPP;
+renderPP=()=>{
+ if(f++%60===0){if(pcar)pcar.traverse(paint);if(world)world.traverse(polish)}
+ /* موضع الشمس على الشاشة */
+ sp.copy(sun.position).sub(sun.target.position).normalize();cam.getWorldDirection(fw);
+ const facing=Math.max(0,fw.dot(sp));sp.multiplyScalar(100).add(cam.position).project(cam);
+ mFin.uniforms.lp.value.set(sp.x*.5+.5,sp.y*.5+.5);
+ mFin.uniforms.ray.value=O.gfx>=2?facing*(ti===3?.12:.25):0;
+ prev()};
+/* تقليل الوميض والتقطع */
+cam.near=.8;cam.updateProjectionMatrix();
+if(O.gfx>=2){sun.shadow.mapSize.set(2048,2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+})();
+</script>
+<script>
+/* HDRI إجرائي + SSAO + تنعيم + دخان وآثار */
+(()=>{
+/* بيئة HDR مولدة بالكود (بلا ملفات) */
+const es=new THREE.Scene(),panel=(w,h,x,y,z,r,g,b)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+es.background=new THREE.Color(.25,.35,.55);
+panel(20,20,30,45,20,9,7.5,5.5);panel(8,30,-50,14,5,2,2.6,4);panel(8,30,50,14,-10,3,2,1.5);panel(200,200,0,-20,0,.12,.1,.09);
+const pm=new THREE.PMREMGenerator(R3),env=pm.fromScene(es,.02).texture;pm.dispose();
+/* SSAO وتنعيم الحواف */
+const u=mFin.uniforms;Object.assign(u,{dp:{value:null},ao:{value:0},nf:{value:new THREE.Vector2(.8,320)},tx:{value:new THREE.Vector2()}});
+mFin.fragmentShader=mFin.fragmentShader
+ .replace('void main(){','uniform sampler2D dp;uniform float ao;uniform vec2 nf,tx;\nfloat zz(vec2 p){float d=texture2D(dp,p).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}\nfloat lu(vec3 v){return dot(v,vec3(.333));}\nvoid main(){')
+ .replace('if(mb>0.)',`{vec3 n=texture2D(t,vUv+vec2(0.,tx.y)).rgb,s=texture2D(t,vUv-vec2(0.,tx.y)).rgb,e=texture2D(t,vUv+vec2(tx.x,0.)).rgb,w=texture2D(t,vUv-vec2(tx.x,0.)).rgb;float m=lu(c),lo=min(m,min(min(lu(n),lu(s)),min(lu(e),lu(w)))),hi=max(m,max(max(lu(n),lu(s)),max(lu(e),lu(w))));if(hi-lo>max(.06,hi*.2))c=mix(c,(n+s+e+w)*.25,.4);}
+if(ao>0.){float z=zz(vUv);if(z<90.){float r=clamp(.5/z,.004,.04),o=0.;for(int i=0;i<4;i++){float a=float(i)*.785;vec2 v=vec2(cos(a),sin(a))*r;float k=(z-(zz(vUv+v)+zz(vUv-v))*.5)/z;o+=smoothstep(.002,.02,k)*(1.-smoothstep(.04,.1,k));}c*=1.-ao*o*.25;}}
+if(mb>0.)`);
+mFin.needsUpdate=true;
+const size0=ppSize;ppSize=(w,h)=>{size0(w,h);rtS.depthTexture=new THREE.DepthTexture(rtS.width,rtS.height,THREE.UnsignedIntType)};
+if(rtS){rtS.dispose();rtS.depthTexture=new THREE.DepthTexture(rtS.width,rtS.height,THREE.UnsignedIntType)}
+/* دخان وآثار العجلات */
+const cn=document.createElement('canvas');cn.width=cn.height=64;const q=cn.getContext('2d'),g=q.createRadialGradient(32,32,2,32,32,32);
+g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,64,64);
+const tex=new THREE.CanvasTexture(cn),fx=new THREE.Group();sc.add(fx);
+const smoke=Array.from({length:30},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:0}));s.visible=false;s.t=1;fx.add(s);return s});
+const mg=new THREE.PlaneGeometry(.35,1.4).rotateX(-Math.PI/2),mm=new THREE.MeshBasicMaterial({color:0x050505,transparent:true,opacity:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+const marks=Array.from({length:80},()=>{const m=new THREE.Mesh(mg,mm);m.visible=false;fx.add(m);return m});
+let si=0,mi=0,last=performance.now(),px=0,spd=0,lastW=null,acc=0;
+const prev=renderPP;renderPP=()=>{
+ const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+ if(world!==lastW){lastW=world;marks.concat(smoke).forEach(o=>o.visible=false)}
+ sc.environment=ti===3&&NM.env?NM.env.texture:env;
+ if(st&&pcar&&dt>0){
+  const lat=Math.abs(st.px-px)/dt,brake=(spd-st.spd)/dt;px=st.px;spd=st.spd;acc+=dt;
+  if(st.spd>30&&(lat>55||brake>35||st.boost)&&acc>.04){acc=0;
+   [-1.2,1.2].forEach(x=>{const X=pcar.position.x+x,Y=pcar.position.y,Z=pcar.position.z+2.2;
+    const s=smoke[si++%smoke.length];s.position.set(X,Y+.4,Z);s.t=0;s.visible=true;
+    if(!st.boost){const m=marks[mi++%marks.length];m.position.set(X,Y+.04,Z);m.rotation.y=pcar.rotation.y;m.visible=true}})}
+  /* اهتزاز خفيف للكاميرا في السرعة */
+  const k=Math.max(0,st.spd-140)/200*.04+(st.boost?.05:0);
+  cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k}
+ smoke.forEach(s=>{if(!s.visible)return;s.t+=dt*1.8;if(s.t>=1){s.visible=false;return}s.position.y+=dt;s.scale.setScalar(.6+s.t*2.4);s.material.opacity=.4*(1-s.t)});
+ u.dp.value=rtS&&rtS.depthTexture;u.ao.value=O.gfx===3&&u.dp.value?1:0;u.nf.value.set(cam.near,cam.far);
+ if(rtS)u.tx.value.set(1/rtS.width,1/rtS.height);
+ prev()};
+})();
+</script>
 <script src="enhance.js"></script>
 <script>
 /* شخصية 3D بحركات Mixamo */
