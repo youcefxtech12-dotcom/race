@@ -2597,7 +2597,7 @@ function owFX(R,sc,cam,sun,X,el){
   const dark=new T.Color('#0d1418');
   const far=new Map(),P=new T.Vector3();
   /* البعيد ما يترسمش */
-  const cullFar=()=>{sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||far.has(o)||!o.geometry)return;o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere,q=b.radius*o.getWorldScale(P).x;if(q<150){o.updateWorldMatrix(true,false);far.set(o,[b.center.clone().applyMatrix4(o.matrixWorld),q])}});
+  const cullFar=()=>{sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||far.has(o)||!o.geometry)return;for(let u=o;u;u=u.parent)if(u.userData.nocull)return;o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere,q=b.radius*o.getWorldScale(P).x;o.updateWorldMatrix(true,false);far.set(o,[b.center.clone().applyMatrix4(o.matrixWorld),q])});
     far.forEach(([c,q],o)=>{if(c.x>470)o.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)-q<300})};
   const sharp=()=>sc.traverse(o=>{if(o.isMesh&&o.material.side===T.BackSide)o.visible=false;
     if(o.isMesh&&o.material.color&&o.material.isMeshStandardMaterial&&o.material.color.getHexString()==='3a3d44'){o.material.roughness=.28;o.material.metalness=.45}const m=o.material;if(!m||!m.isMeshStandardMaterial||m.userData.fx)return;m.userData.fx=1;m.envMapIntensity=.45;if(m.map){m.map.anisotropy=R.capabilities.getMaxAnisotropy();m.map.needsUpdate=!!m.map.image}m.needsUpdate=true});
@@ -2651,7 +2651,7 @@ const openWorld=()=>{
   sc.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true}});fall.forEach(m=>m.castShadow=true);
   const coins=[],cg=new THREE.CylinderGeometry(1,1,.3,16),cm=PBR('#ffc21a',.3,.8);
   for(let i=0;i<40;i++){const c=new THREE.Mesh(cg,cm),a=-460+rnd()*920,b=rnd()*8-4;c.rotation.x=Math.PI/2;c.position.set(a,1.5,b);sc.add(c);coins.push(c)}
-  const car=mkMy(S.sel);sc.add(car);
+  const car=mkMy(S.sel);car.userData.nocull=1;sc.add(car);
   {const lc=document.createElement('canvas');lc.width=lc.height=64;const lx=lc.getContext('2d'),rg=lx.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,60,40,1)');rg.addColorStop(1,'rgba(255,0,0,0)');lx.fillStyle=rg;lx.fillRect(0,0,64,64);
    const lm=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(lc),blending:THREE.AdditiveBlending,depthWrite:false});
    const bb=new THREE.Box3().setFromObject(car);[-.75,.75].forEach(px=>{const l=new THREE.Sprite(lm);l.position.set(px,1,Math.min(3.6,Math.max(2,bb.max.z))+.1);l.scale.setScalar(1.1);car.add(l)})}
@@ -2672,7 +2672,7 @@ const openWorld=()=>{
   ex.onclick=()=>{
     if(!man){if(Math.abs(v)>4){note('وقّف السيارة الأول');return}v=0;wx=x+Math.cos(h)*3;wz=z-Math.sin(h)*3;
       if(hit(wx,wz)||!X.free(wx,wz)){wx=x-Math.cos(h)*3;wz=z+Math.sin(h)*3}
-      wa=h;man=mkPerson(S.hero||0);sc.add(man);vx(['يلا نتمشاو شوية','راني هبطت من الطوموبيل'],0)}
+      wa=h;man=mkPerson(S.hero||0);man.userData.nocull=1;sc.add(man);vx(['يلا نتمشاو شوية','راني هبطت من الطوموبيل'],0)}
     else{if(Math.hypot(wx-x,wz-z)>7){note('قرّب للسيارة باش تركب');return}sc.remove(man);man=null;vx(['يلا نسوقو'],0)}
     ex.textContent=man?'🚗 اركب السيارة':'🚶 انزل من السيارة'};
   const mm=document.createElement('canvas');mm.width=mm.height=260;
