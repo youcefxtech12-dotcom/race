@@ -2517,7 +2517,7 @@ function owExtras(R,sc,cam,sun,note_){
   const wm=new T.MeshStandardMaterial({color:0x136a8f,roughness:.18,metalness:.35,flatShading:true});
   wm.onBeforeCompile=sh=>{sh.uniforms.uT=time;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=sin(position.x*.07+uT*1.4)*.55+sin(position.z*.11+uT*1.9)*.45;')};
   const sea=new T.Mesh(wg,wm);sea.position.set(800,-3.2,0);sc.add(sea);
-  const areas=[[-310,310,-310,310]];
+  const areas=[];
   const box=(c,w,h,d,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:c,roughness:.85}));m.position.set(x,y,z);m.receiveShadow=true;sc.add(m);return m};
   /* الجزر */
   const MAPS=[{dir:'nyc',x:757,area:[482,1176,-182,182],w:700,d:372},{dir:'horror',x:1700,area:[1402,1998,-338,258],w:600,d:600,cz:-40}];
@@ -2528,7 +2528,7 @@ function owExtras(R,sc,cam,sun,note_){
   if(T.GLTFLoader)new T.GLTFLoader().load('tree.glb',g=>{const o=g.scene;o.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(o),k=9/(bb.max.y-bb.min.y||1),P=[];
     for(let i=0;i<170;i++){const x=-1085+(i*97.13)%590,z=-170+(i*57.77)%340;if(Math.abs(z)>14)P.push([x,z,.7+(i%7)*.1])}
     o.traverse(m=>{if(!m.isMesh)return;const im=new T.InstancedMesh(m.geometry,m.material,P.length),M=new T.Matrix4();P.forEach(([x,z,q],n)=>{const r=k*q;M.makeScale(r,r,r);M.setPosition(x,-.4-bb.min.y*r,z);M.multiply(m.matrixWorld);im.setMatrixAt(n,M)});im.frustumCulled=false;sc.add(im)});P.forEach(([x,z])=>solid.add(key(x,z)))});
-  const spans=[[-482,-310],[310,482],[1176,1402]];
+  const spans=[[-482,-160],[-160,160],[160,482],[1176,1402]];
   spans.forEach(([a,b])=>{areas.push([a-8,b+8,-7,7]);const L=b-a,cx=(a+b)/2,grp=new T.Group();sc.add(grp);
     const add=(c,w,h,d,x,y,z)=>{const m=box(c,w,h,d,x,y,z);grp.add(m)};
     add('#3a3d44',L+4,.8,15,cx,-.38,0);for(let x=a+3;x<b;x+=8)add('#ffc933',4,.04,.25,x,.05,0);
@@ -2568,19 +2568,19 @@ function owExtras(R,sc,cam,sun,note_){
 <script>
 /* غابة مرعبة + تصوير سينمائي */
 function owFX(R,sc,cam,sun,X,el){
-  const T=THREE;R.setPixelRatio(Math.min(devicePixelRatio,2));
-  sun.shadow.mapSize.set(4096,4096);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+  const T=THREE;let pr=Math.min(devicePixelRatio,1.35),n=0,t0=performance.now();R.setPixelRatio(pr);
+  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45});sun.shadow.camera.updateProjectionMatrix();if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,cells=new Set();
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:1});
   const make=(geo,c,n,list)=>{const m=new T.InstancedMesh(geo,mat(c),n),o=new T.Object3D();
     list.forEach((p,i)=>{o.position.set(p.x,p.y,p.z);o.scale.setScalar(p.s);o.rotation.set(p.rx||0,p.a,p.rz||0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;sc.add(m)};
   const trunk=[],leaf=[[],[],[]],branch=[],bush=[],mist=[];
-  while(trunk.length<900){const x=-1095+r()*605,z=-178+r()*356;if(Math.abs(z)<13)continue;
+  while(trunk.length<450){const x=-1095+r()*605,z=-178+r()*356;if(Math.abs(z)<13)continue;
     const k=.7+r()*.9,a=r()*6.3,dead=r()<.28;trunk.push({x,z,y:4.5*k,s:k,a,rz:(r()-.5)*.12});cells.add(Math.round(x/2)+','+Math.round(z/2));
     if(dead)for(let j=0;j<3;j++)branch.push({x,z,y:(4+j*1.8)*k,s:k,a:a+j*2.1,rz:.9});
     else leaf.forEach((l,j)=>l.push({x,z,y:(5.5+j*2.4)*k,s:k*(1-j*.25),a}))}
-  for(let i=0;i<1600;i++){const x=-1095+r()*605,z=-180+r()*360;if(Math.abs(z)>9)bush.push({x,z,y:.3,s:.4+r(),a:r()*6})}
+  for(let i=0;i<500;i++){const x=-1095+r()*605,z=-180+r()*360;if(Math.abs(z)>9)bush.push({x,z,y:.3,s:.4+r(),a:r()*6})}
   make(new T.CylinderGeometry(.25,.6,9,7),'#2b2119',trunk.length,trunk);
   leaf.forEach((l,j)=>make(new T.ConeGeometry(3,4.5,9),['#0f2418','#132c1c','#183421'][j],l.length,l));
   make(new T.CylinderGeometry(.04,.16,4,5).translate(0,2,0),'#241b14',branch.length,branch);
@@ -2594,10 +2594,11 @@ function owFX(R,sc,cam,sun,X,el){
   let comp=null,w=0,h=0;
   const base='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
   const load=u=>window['fx_'+u]||(window['fx_'+u]=new Promise((ok,no)=>{const t=document.createElement('script');t.src=base+u+'.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)}));
-  (async()=>{for(const u of['shaders/CopyShader','shaders/LuminosityHighPassShader','shaders/GammaCorrectionShader','postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/ShaderPass','postprocessing/UnrealBloomPass'])await load(u);
-    const rt=R.capabilities.isWebGL2?new T.WebGLMultisampleRenderTarget(512,256,{type:T.HalfFloatType}):undefined;comp=new T.EffectComposer(R,rt);comp.addPass(new T.RenderPass(sc,cam));comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,256),.45,.5,.82));comp.addPass(new T.ShaderPass(T.GammaCorrectionShader));comp.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.18);c=mix(c,c*c*(3.-2.*c),.35);c*=mix(vec3(.93,.98,1.08),vec3(1.07,1.01,.93),l);gl_FragColor=vec4(c,1.);}'}));w=0})().catch(()=>{});
   const dark=new T.Color('#0d1418');
+  const far=new Map(),P=new T.Vector3();
+  /* البعيد ما يترسمش */
+  const cullFar=()=>{sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||far.has(o)||!o.geometry)return;o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere,q=b.radius*o.getWorldScale(P).x;if(q<150){o.updateWorldMatrix(true,false);far.set(o,[b.center.clone().applyMatrix4(o.matrixWorld),q])}});
+    far.forEach(([c,q],o)=>{if(c.x>470)o.visible=Math.hypot(c.x-cam.position.x,c.z-cam.position.z)-q<300})};
   const sharp=()=>sc.traverse(o=>{if(o.isMesh&&o.material.side===T.BackSide)o.visible=false;
     if(o.isMesh&&o.material.color&&o.material.isMeshStandardMaterial&&o.material.color.getHexString()==='3a3d44'){o.material.roughness=.28;o.material.metalness=.45}const m=o.material;if(!m||!m.isMeshStandardMaterial||m.userData.fx)return;m.userData.fx=1;m.envMapIntensity=.45;if(m.map){m.map.anisotropy=R.capabilities.getMaxAnisotropy();m.map.needsUpdate=!!m.map.image}m.needsUpdate=true});
   let frame=0;
@@ -2605,9 +2606,11 @@ function owFX(R,sc,cam,sun,X,el){
   [[0,'#0c1430'],[.4,'#3b2f5c'],[.7,'#a0546a'],[.88,'#f08a4b'],[1,'#ffc27a']].forEach(a=>lg.addColorStop(a[0],a[1]));c2.fillStyle=lg;c2.fillRect(0,0,1024,512);
   for(let i=0;i<260;i++){const y=40+r()*230;c2.fillStyle=y>180?'rgba(255,150,110,.16)':'rgba(25,20,50,.22)';c2.beginPath();c2.ellipse(r()*1024,y,30+r()*90,3+r()*11,0,0,7);c2.fill()}
   const skyT=new T.CanvasTexture(sk);skyT.encoding=T.sRGBEncoding;const dusk=new T.Color('#8a5566'),glows=[];
-  return()=>{if(frame++%90===0)sharp();const px=cam.position.x,k=Math.max(0,Math.min(1,(-430-px)/90));
+  return()=>{if(frame%20===0)cullFar();if(frame++%90===0)sharp();
+    /* الدقة تتبدل على حساب السلاسة */
+    if(++n===60){const now=performance.now(),fps=60000/(now-t0);t0=now;n=0;const q=fps<40?Math.max(.8,pr-.15):fps>56?Math.min(1.5,pr+.1):pr;if(q!==pr){pr=q;R.setPixelRatio(pr);R.setSize(el.clientWidth,el.clientHeight,false)}}const px=cam.position.x,k=Math.max(0,Math.min(1,(-430-px)/90));
     if(k){const c=sc.fog.color.lerp(dark,k);sc.background=c;sc.fog.near=sc.fog.near*(1-k)+8*k;sc.fog.far=sc.fog.far*(1-k)+120*k;sun.intensity*=1-.75*k;sun.color.set('#9fb8ff')}else sun.color.set('#ffe2b8');
-    if(!k){sc.background=skyT;sc.fog.color.copy(dusk);sc.fog.near=70;sc.fog.far=480;sun.color.set('#ff9a5c');sun.intensity=1.15}
+    if(!k){sc.background=skyT;sc.fog.color.copy(dusk);sc.fog.near=60;sc.fog.far=340;sun.color.set('#ff9a5c');sun.intensity=1.15}
     if(comp){if(el.clientWidth!==w||el.clientHeight!==h){w=el.clientWidth;h=el.clientHeight;comp.setPixelRatio(R.getPixelRatio());comp.setSize(w,h)}comp.render()}else R.render(sc,cam)};
 }
 </script>
@@ -2642,27 +2645,17 @@ const openWorld=()=>{
   const sun=new THREE.DirectionalLight(0xffe2b8,1.2);sun.position.set(60,100,40);sc.add(sun,new THREE.HemisphereLight(0xcfe6ff,0x6b5a45,.8));
   const mats={},mat=c=>mats[c]||(mats[c]=PBR(c,.9,0)),cube=new THREE.BoxGeometry(1,1,1);
   const box=(c,w,h,d,x,y,z)=>{const m=new THREE.Mesh(cube,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);sc.add(m);return m};
-  box('#b9a27c',660,1,660,0,-.6,0);
-  for(let k=-300;k<=300;k+=60){box('#3a3d44',14,.1,600,k,0,0);box('#3a3d44',600,.1,14,0,.01,k);
-    for(let t=-294;t<300;t+=12){box('#f2f2f2',.3,.02,5,k,.08,t);box('#f2f2f2',5,.02,.3,t,.09,k)}}
-  let seed=5;const plan=[],fall=[];const rnd=()=>(seed=seed*16807%2147483647)/2147483647,walls=[],col=['#e8dcc4','#d9b38c','#f4f1ea','#c97b5a','#8fa9bd'];
-  for(let x=-270;x<300;x+=60)for(let z=-270;z<300;z+=60){
-    box('#a9a9a6',46,.2,46,x,0,z);
-    if(rnd()<.22){box('#4e8c46',44,.22,44,x,.02,z);for(let i=0;i<9;i++){const a=x-18+rnd()*36,b=z-18+rnd()*36;box('#6b4a2a',.7,3,.7,a,1.5,b);box('#2f6b34',3.6,3.6,3.6,a,4,b)}continue}
-    const tall=rnd()<.22,lots=[];
-    for(const dx of[-11,11])for(const dz of[-11,11]){const h=8+rnd()*14;walls.push([x+dx,z+dz]);
-      const m=box(col[rnd()*5|0],17,h,17,x+dx,h/2,z+dz);fall.push(m);lots.push({x:x+dx,z:z+dz,k:rnd()<.5?'big':'rb',r:(rnd()*4|0)*Math.PI/2,s:.85+rnd()*.5})}
-    if(tall)plan.push({x,z,k:'sky',r:rnd()<.5?0:Math.PI,s:1});else plan.push(...lots)}
-  const cull=cityBuild(sc,plan,fall),X=owExtras(R,sc,cam,sun,note);
-  const FX=owFX(R,sc,cam,sun,X,el);owMore(sc);
+  let seed=5;const fall=[],walls=[],rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const cull=()=>{},X=owExtras(R,sc,cam,sun,note);
+  const FX=owFX(R,sc,cam,sun,X,el);
   sc.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true}});fall.forEach(m=>m.castShadow=true);
   const coins=[],cg=new THREE.CylinderGeometry(1,1,.3,16),cm=PBR('#ffc21a',.3,.8);
-  for(let i=0;i<40;i++){const c=new THREE.Mesh(cg,cm),a=(rnd()*9-4.5|0)*60,b=rnd()*540-270;c.rotation.x=Math.PI/2;i%2?c.position.set(a,1.5,b):c.position.set(b,1.5,a);sc.add(c);coins.push(c)}
+  for(let i=0;i<40;i++){const c=new THREE.Mesh(cg,cm),a=-460+rnd()*920,b=rnd()*8-4;c.rotation.x=Math.PI/2;c.position.set(a,1.5,b);sc.add(c);coins.push(c)}
   const car=mkMy(S.sel);sc.add(car);
   {const lc=document.createElement('canvas');lc.width=lc.height=64;const lx=lc.getContext('2d'),rg=lx.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,60,40,1)');rg.addColorStop(1,'rgba(255,0,0,0)');lx.fillStyle=rg;lx.fillRect(0,0,64,64);
    const lm=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(lc),blending:THREE.AdditiveBlending,depthWrite:false});
    const bb=new THREE.Box3().setFromObject(car);[-.75,.75].forEach(px=>{const l=new THREE.Sprite(lm);l.position.set(px,1,Math.min(3.6,Math.max(2,bb.max.z))+.1);l.scale.setScalar(1.1);car.add(l)})}
-  let x=0,z=30,h=0,v=0,last=performance.now(),got=0,id;const K={};
+  let x=500,z=0,h=-Math.PI/2,v=0,last=performance.now(),got=0,id;const K={};
   const hud=el.querySelector('#owHud'),show=()=>hud.textContent='💰 '+S.m+'   ⚡ '+Math.round(Math.abs(v)*3.6)+' كم/سا';
   const keys={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'g',ArrowDown:'b'};
   const kd=e=>{if(keys[e.key])K[keys[e.key]]=1},ku=e=>{if(keys[e.key])K[keys[e.key]]=0};
@@ -2686,7 +2679,7 @@ const openWorld=()=>{
   mm.style.cssText='position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top,0px));width:130px;height:130px;border-radius:50%;border:3px solid #fff9;pointer-events:none';el.appendChild(mm);
   const mg=mm.getContext('2d'),top=new THREE.OrthographicCamera(-110,110,110,-110,1,900);top.up.set(0,0,-1);let mf=0;
   /* تصوير العالم من الفوق */
-  const drawMap=(px,pz,a)=>{if(mf++%6)return;const pr=R.getPixelRatio(),n=130,f=sc.fog,fn=f.near,ff=f.far;
+  const drawMap=(px,pz,a)=>{if(mf++%45)return;const pr=R.getPixelRatio(),n=130,f=sc.fog,fn=f.near,ff=f.far;
     top.position.set(px,400,pz);top.lookAt(px,0,pz);f.near=1e5;f.far=2e5;R.shadowMap.autoUpdate=false;
     R.setRenderTarget(null);R.setViewport(0,0,n,n);R.setScissor(0,0,n,n);R.setScissorTest(true);R.render(sc,top);
     mg.drawImage(R.domElement,0,R.domElement.height-n*pr,n*pr,n*pr,0,0,260,260);
