@@ -144,7 +144,7 @@ html,body{width:100%;height:100%;overflow:hidden}
 </style>
 </head>
 <body>
-<div style="position:fixed;left:4px;top:50%;z-index:99;background:#000a;color:#4cd98a;font:700 11px monospace;padding:2px 6px;border-radius:5px;pointer-events:none">v30-34</div>
+<div style="position:fixed;left:4px;top:50%;z-index:99;background:#000a;color:#4cd98a;font:700 11px monospace;padding:2px 6px;border-radius:5px;pointer-events:none">v30-39</div>
 <div id="menu">
   <canvas id="gcv" aria-label="السيارة داخل المرآب"></canvas>
   <div class="gbar" id="gtop"><button id="soundtoggle" class="chip" type="button"></button><button id="glook" class="chip" type="button"></button><button id="gmus" class="chip" type="button"></button><button id="gmine" class="chip" type="button">📁 أغانيّ</button><input id="gfile" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.aac,.ogg,.opus,.wav,.amr,.mp4" multiple style="display:none"><div class="chip" id="gname"></div><div class="chip gold">💰 <span id="mny"></span></div></div>
@@ -1969,7 +1969,7 @@ card.style.cssText='position:absolute;z-index:4;left:8px;bottom:8px;display:flex
 const paint=()=>{if($('menu').hidden)return;const t=me?`${S.av||AV[0]}|${myInfo().name}|⭐ ${lvl()} · 💰 ${S.m}`:'👤|سجل الدخول|احفظ تقدمك';if(card.dataset.t===t)return;card.dataset.t=t;const[a,n,d]=t.split('|');card.textContent='';el('span',a,card).style.fontSize='28px';const c=el('span',null,card);el('div',n,c);el('div',d,c).style.color='#ffc933'};
 const openAcc=()=>{box.hidden=false;init().then(draw).catch(fail('تأكد من الإنترنت'))};
 card.onclick=openAcc;setInterval(paint,1000);paint();
-setTimeout(()=>init().then(()=>{if(!me&&$('game').hidden){box.hidden=false;draw()}paint()}).catch(()=>{}),800);
+setTimeout(()=>init().then(()=>{paint()}).catch(()=>{}),800);
 function draw(){
   const typed=box.querySelector('input')?.value||'';box.textContent='';
   button(me?'✖ إغلاق':'🎮 العب كضيف',()=>box.hidden=true);
@@ -2384,7 +2384,7 @@ body.enter #lbL~*{animation:fromB .6s .2s ease-out both}
 new MutationObserver((_,o)=>{if(intro.isConnected&&!intro.classList.contains('out'))return;o.disconnect();
 const l=document.createElement('div');l.id='load';l.innerHTML='<h1>ROAD RACE <b>DZ</b></h1><div class="row"><span></span><span dir="ltr">0%</span></div><div class="bar"><i></i></div>';document.body.appendChild(l);
 const tips=['💡 اربح السباقات باش تشري سيارات جديدة','💡 جرّب كاميرا داخل السيارة 👁️','💡 المهام اليومية تعطيك عملات'],[tip,pc]=l.querySelectorAll('span'),bar=l.querySelector('i'),t0=Date.now();
-const id=setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/2800);bar.style.width=f*100+'%';pc.textContent=Math.round(f*100)+'%';tip.textContent=tips[Math.min(2,f*3|0)];
+const id=setInterval(()=>{const P=window.pre,f=Math.min((Date.now()-t0)/20000,P?(P.ok?1:P.done/P.total):0,1);bar.style.width=f*100+'%';pc.textContent=Math.round(f*100)+'%';tip.textContent=tips[Math.min(2,f*3|0)];
 if(f===1){clearInterval(id);l.style.opacity=0;document.body.classList.add('enter');setTimeout(()=>{l.remove();window.showLogin&&showLogin();setTimeout(()=>document.body.classList.remove('enter'),900)},400)}},50)
 }).observe(intro.parentNode===document.body?document.body:document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})})();
 </script>
@@ -2412,7 +2412,7 @@ s.innerHTML=`<svg class="hero" viewBox="0 0 520 260">
 <g class="wheel"><circle cx="340" cy="212" r="34" fill="#111"/><circle cx="340" cy="212" r="20" fill="#b8c0cc"/><path stroke="#333" stroke-width="5" d="M340 192v40M320 212h40"/></g></svg>
 <div class="btns"><button style="background:#fff;color:#222">🔑 دخول بحساب غوغل أو الإيميل</button><button style="background:#ffc400;color:#111">👤 العب كضيف</button></div>`;
 for(let k=0;k<28;k++){const f=document.createElement('i');f.textContent=k%6?'❄':'🎁';f.style.cssText=`left:${k*37%100}%;font-size:${k%6?10+k%9:24}px;animation-duration:${4+k%5}s;animation-delay:-${k%7}s`;s.insertBefore(f,s.lastElementChild)}
-document.body.appendChild(s);try{login3d(s)}catch(e){console.warn(e)}const[a,g]=s.querySelectorAll('button');
+const[a,g]=s.querySelectorAll('button');
 a.onclick=()=>{s.remove();const b=document.getElementById('me_');b&&b.click()};g.onclick=()=>s.remove()}
 </script>
 <style>#login canvas{position:absolute;inset:0;width:100%;height:100%}#login .btns{z-index:2}</style>
@@ -3078,6 +3078,10 @@ const bloom=garageBloom;garageBloom=()=>{const now=performance.now(),dt=Math.min
 })();
 </script>
 <script>
+/* تحميل ملفات اللعبة قبل البدء */
+window.pre={done:0,total:0,ok:false};
+(()=>{const L=['Idle.fbx', 'Left_Turn.fbx', 'Right_Turn.fbx', 'Running.fbx', 'Walking.fbx', 'bridge.glb', 'building_big.glb', 'building_small.glb', 'camaro.glb', 'car.glb', 'car_80s.glb', 'chevrolet_camaro.glb', 'citizens.glb', 'classic.glb', 'files_horror.json', 'files_nyc.json', 'gclass.glb', 'giga_pig.glb', 'hero.glb', 'horror_0.glb', 'horror_1.glb', 'horror_10.glb', 'horror_11.glb', 'horror_12.glb', 'horror_13.glb', 'horror_14.glb', 'horror_15.glb', 'horror_2.glb', 'horror_3.glb', 'horror_4.glb', 'horror_5.glb', 'horror_6.glb', 'horror_7.glb', 'horror_8.glb', 'horror_9.glb', 'idle.fbx', 'nyc_0.glb', 'nyc_1.glb', 'nyc_10.glb', 'nyc_11.glb', 'nyc_12.glb', 'nyc_13.glb', 'nyc_14.glb', 'nyc_15.glb', 'nyc_2.glb', 'nyc_3.glb', 'nyc_4.glb', 'nyc_5.glb', 'nyc_6.glb', 'nyc_7.glb', 'nyc_8.glb', 'nyc_9.glb', 'palm.glb', 'pickup.glb', 'police.glb', 'range_rover.glb', 'run.fbx', 'skyline.glb', 'toyota_bus.glb', 'tree.glb', 'truck.glb', 'vip_car.glb', 'walk.fbx'],P=window.pre;P.total=L.length;let i=0;const next=async()=>{while(i<L.length){const f=L[i++];try{const r=await fetch(f);if(r.ok)await r.arrayBuffer()}catch(e){}if(++P.done===P.total)P.ok=true}};
+for(let k=0;k<4;k++)next();setTimeout(()=>P.ok=true,120000)})();
 /* دخلة: ستارة حتى يتحمل المشهد، أصوات ميكانيكية، ثم "اضغط للبدء" */
 (()=>{
 const I=document.getElementById('intro');if(!I)return;
@@ -3108,11 +3112,23 @@ const rev=t=>{osc(55,t,.55,'sawtooth',.45,190);osc(190,t+.55,.8,'sawtooth',.4,50
 function sound(){if(typeof soundOn!=='undefined'&&!soundOn)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
  if(ac){ac.resume();return}ac=new A();ac.resume();out=ac.createGain();out.gain.value=.6;out.connect(ac.destination);
  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- const t=ac.currentTime+.1;for(let i=0;i<7;i++){osc(90,t+i*.13,.09,'square',.3,60);hiss(t+i*.13,.05,.3,900)}
- idle(t+.95);rev(t+1.2);clank(t+2.7);ratchet(t+3.2);wrench(t+4.1);rev(t+5);
- const loop=()=>{const n=ac.currentTime+.1,k=Math.random()*3|0;[ratchet,wrench,clank][k](n);if(k===2)rev(n+1);after(3200,loop)};after(7500,loop)}
-const watch=setInterval(()=>{if(shown||!I.getClientRects().length)return;shown=true;clearInterval(watch);sound();
- after(2000,()=>cover.style.opacity=0);after(6500,()=>{ready=true;go.style.visibility='visible'})},200);
+ /* موسيقى حماسية أصلية: 144 نبضة، طبول وباص ولحن */
+ const hz=n=>440*Math.pow(2,(n-69)/12),CH=[[40,64,67,71],[36,60,64,67],[43,62,67,71],[38,62,66,69]],
+  LEAD=[76,0,76,79,0,76,83,81, 79,0,76,0,74,76,79,0, 83,0,83,86,0,83,88,86, 81,0,78,81,83,81,78,74],step_=60/144/4;
+ let k=0,next=ac.currentTime+1.3;rev(ac.currentTime+.1);
+ const tick=()=>{if(next<ac.currentTime)next=ac.currentTime;while(next<ac.currentTime+.3){const i=k%16,bar=(k/16|0),c=CH[bar%4],t=next;
+   if(i%4===0)osc(150,t,.2,'sine',1,42);
+   if(i===4||i===12){hiss(t,.18,.55,1800,.8);osc(200,t,.1,'triangle',.25,120)}
+   hiss(t,i%4===2?.09:.03,i%4===2?.22:.09,9000,1.5);
+   if(i%4!==0){osc(hz(c[0]+(i%4===3?12:0)),t,.09,'sawtooth',.2);osc(hz(c[0])/2,t,.09,'square',.1)}
+   if(bar>=2&&i%3===0)osc(hz(c[1+(i/3|0)%3]+12),t,.1,'square',.06);
+   if(bar>=4){const n=LEAD[((bar%4)*8+(i>>1))%32];if(n&&i%2===0){osc(hz(n),t,.18,'sawtooth',.11);osc(hz(n)*1.006,t,.18,'square',.05)}}
+   if(i===0&&bar%8===4){hiss(t,1.2,.35,5000,.4)}
+   if(bar%8===3&&i>=12)hiss(t,.08,.4,2500,1);
+   k++;next+=step_}
+  after(80,tick)};tick()}
+const watch=setInterval(()=>{if(shown||!I.getClientRects().length||document.querySelector('#load,#intro>h1'))return;shown=true;window.resetShots&&window.resetShots();clearInterval(watch);sound();
+ after(2000,()=>cover.style.opacity=0);after(16000,()=>{ready=true;go.style.visibility='visible'})},200);
 I.addEventListener('pointerdown',e=>{e.stopPropagation();sound()});
 I.onclick=()=>{if(!ready)return;timers.forEach(clearTimeout);
  if(ac){const a=ac,t=a.currentTime;rev(t);out.gain.setValueAtTime(.6,t+.5);out.gain.linearRampToValueAtTime(.001,t+1.2);setTimeout(()=>a.close(),1400)}
@@ -3132,6 +3148,7 @@ function citWear(h){const cf=S.cit,i=cf?cf.sel:-1;if(!h||!CIT.length)return;cons
  if(h.userData.citK!==key){if(h.userData.cit)h.remove(h.userData.cit);h.userData.cit=key<0?null:CIT[key].clone();if(h.userData.cit){h.userData.cit.userData.isCit=1;h.add(h.userData.cit)}
   if(key<0&&h.userData.citK!==undefined)h.children.forEach(o=>o.visible=true);h.userData.citK=key}
  if(key>=0)h.children.forEach(o=>o.visible=o===h.userData.cit)}
+if(!S.cit){S.cit={own:[0],sel:0};save()}
 (()=>{
 const btn=document.createElement('button');btn.type='button';btn.textContent='🧍 شخصيات 3D';btn.style.cssText='position:absolute;z-index:30;top:8px;left:50%;transform:translateX(-50%);width:auto';
 const pan=document.createElement('div');pan.dir='rtl';pan.style.cssText='position:absolute;z-index:31;top:56px;left:20%;right:20%;max-height:60%;overflow:auto;background:#0b1020f2;padding:10px;border-radius:12px;display:none;flex-wrap:wrap;gap:6px;justify-content:center';
@@ -3170,11 +3187,13 @@ const V=(a,b,c)=>new THREE.Vector3(a,b,c),SHOTS=[
  [V(.3,.7,5.5),V(0,2.2,6),V(0,1.7,2.5)],
  [V(0,6,17),V(0,3,12),V(0,1.6,0)]];
 let t0=performance.now(),shot=-1;const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#000;opacity:0;pointer-events:none';I.prepend(fl);
+window.resetShots=()=>{t0=performance.now();shot=-1};
 window.introCam=cam=>{const s=(performance.now()-t0)/4000,i=Math.floor(s)%4,u=s%1,e=u*u*(3-2*u),[a,b,look]=SHOTS[i],d=Math.max(1,1.5/cam.aspect);
  cam.position.lerpVectors(a,b,e);cam.position.z*=d;cam.lookAt(look);
  if(i!==shot){const first=shot<0;shot=i;if(!first){fl.style.transition='none';fl.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0}))}}
  beams.forEach(([l,c,k])=>{const w=s*4+k*2;l.position.set(Math.sin(w*.8)*6,3.5,Math.cos(w*.6)*3);c.rotation.z=Math.sin(w*.9)*.45})};
-const done=setInterval(()=>{if(I.isConnected)return;clearInterval(done);clearInterval(wait);gsc.remove(stage);window.introCam=null},200);
+let cleaned=false;setInterval(()=>{if(I.isConnected)return;if(!cleaned){cleaned=true;window.introCam=null;beams.forEach(([l,c])=>stage.remove(l,c))}
+ stage.visible=$('menu').classList.contains('lob')},200);
 })();
 </script>
 <script src="enhance.js"></script>
@@ -3231,5 +3250,6 @@ const mkH=mkPerson;mkPerson=i=>{const m=mkH(i);if(i===H3){loadH3();setTimeout(()
   h3.hold.scale.setScalar(k);h3.hold.position.y=-h3.lo*k;m.add(h3.hold);m.children.forEach(o=>o.visible=o===h3.hold)},0)}return m};
 loadH3();
 </script>
+<style>body:has(#intro) #lby,body:has(#intro) .gbar,body:has(#intro) #menu>button{visibility:hidden!important}</style>
 </body>
 </html>
